@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>暑假打工图鉴 · 深色Swiss</title>
+    <style>
+        :root {
+            --bg: #0a0a0d;
+            --surface: #16161a;
+            --border: rgba(255, 255, 255, 0.06);
+            --text: #ededf0;
+            --text-secondary: #9a9aa8;
+            --text-muted: #50505a;
+            --accent: #e63946;
+            --accent-glow: rgba(230, 57, 70, 0.4);
+            --font: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --transition-page: 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-overflow-scrolling: touch;
+            letter-spacing: 0.02em;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridDrift 25s linear infinite;
+        }
+        @keyframes gridDrift {
+            0% {
+                background-position: 0 0, 0 0;
+            }
+            100% {
+                background-position: 48px 48px, 48px 48px;
+            }
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(90px);
+            opacity: 0.04;
+            animation: orbFloat 14s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 320px;
+            height: 320px;
+            background: #e63946;
+            top: -12%;
+            left: -18%;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 260px;
+            height: 260px;
+            background: #ffffff;
+            bottom: -14%;
+            right: -14%;
+            animation-delay: -7s;
+            animation-duration: 16s;
+            opacity: 0.03;
+        }
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: #e63946;
+            top: 55%;
+            left: 65%;
+            animation-delay: -3s;
+            animation-duration: 11s;
+            opacity: 0.035;
+        }
+        @keyframes orbFloat {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(50px, -40px) scale(1.2);
+            }
+            50% {
+                transform: translate(-25px, 30px) scale(0.85);
+            }
+            75% {
+                transform: translate(-45px, -20px) scale(1.1);
+            }
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .pages-wrapper {
+            width: 100%;
+            height: 100%;
+            transition: transform var(--transition-page);
+            will-change: transform;
+        }
+        .page {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 28px;
+            padding-bottom: calc(24px + var(--safe-bottom));
+        }
+        .page.page-5 {
+            overflow-y: auto;
+            overflow-x: hidden;
+            justify-content: flex-start;
+            padding-top: 16px;
+            padding-bottom: 100px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page-indicator {
+            position: fixed;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            pointer-events: none;
+        }
+        .page-indicator .dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 0;
+            background: rgba(255, 255, 255, 0.18);
+            transition: all 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .page-indicator .dot.active {
+            background: var(--accent);
+            height: 22px;
+            width: 4px;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            opacity: 0.45;
+        }
+        .scroll-hint span {
+            display: block;
+            width: 11px;
+            height: 11px;
+            border-right: 2px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+            transform: rotate(45deg);
+            animation: hintBounce 1.7s ease-in-out infinite;
+        }
+        .scroll-hint span:nth-child(2) {
+            animation-delay: 0.3s;
+            opacity: 0.35;
+        }
+        @keyframes hintBounce {
+            0%,
+            100% {
+                transform: rotate(45deg) translateY(0);
+                opacity: 0.35;
+            }
+            50% {
+                transform: rotate(45deg) translateY(10px);
+                opacity: 0.85;
+            }
+        }
+
+        .anim-fade-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .anim-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .anim-stagger>* {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .anim-stagger.visible>*:nth-child(1) {
+            transition-delay: 0s;
+        }
+        .anim-stagger.visible>*:nth-child(2) {
+            transition-delay: 0.07s;
+        }
+        .anim-stagger.visible>*:nth-child(3) {
+            transition-delay: 0.14s;
+        }
+        .anim-stagger.visible>* {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ 第1页：封面（Canvas动态背景） ============ */
+        .page-1 {
+            background: var(--bg);
+            gap: 16px;
+            position: relative;
+        }
+        .page-1 canvas#heroCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .page-1 .content-layer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .page-1 .accent-line-h {
+            position: absolute;
+            height: 1px;
+            background: var(--accent);
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .page-1 .accent-line-h.top {
+            top: 12%;
+            left: 6%;
+            width: 0;
+        }
+        .page-1 .accent-line-h.top.visible {
+            width: 80px;
+            opacity: 0.55;
+        }
+        .page-1 .accent-line-h.bottom {
+            bottom: 20%;
+            right: 6%;
+            width: 0;
+        }
+        .page-1 .accent-line-h.bottom.visible {
+            width: 55px;
+            opacity: 0.55;
+        }
+        .page-1 .accent-line-v {
+            position: absolute;
+            width: 1px;
+            background: var(--accent);
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .page-1 .accent-line-v.left {
+            left: 14%;
+            top: 18%;
+            height: 0;
+        }
+        .page-1 .accent-line-v.left.visible {
+            height: 45px;
+            opacity: 0.4;
+        }
+        .page-1 .accent-line-v.right {
+            right: 16%;
+            top: 60%;
+            height: 0;
+        }
+        .page-1 .accent-line-v.right.visible {
+            height: 35px;
+            opacity: 0.4;
+        }
+        .page-1 .main-title {
+            font-size: clamp(40px, 10vw, 56px);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            text-align: center;
+            line-height: 1.04;
+            color: var(--text);
+        }
+        .page-1 .main-title .sub-en {
+            display: block;
+            font-size: 0.42em;
+            font-weight: 400;
+            letter-spacing: 0.14em;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .page-1 .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .page-1 .tag-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .page-1 .tag {
+            font-size: 10px;
+            padding: 7px 16px;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        .page-1 .tag.highlight {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(230, 57, 70, 0.07);
+        }
+        .page-1 .tag:active {
+            background: rgba(255, 255, 255, 0.04);
+            transform: scale(0.94);
+        }
+
+        /* ============ 第2页 ============ */
+        .page-2 {
+            gap: 20px;
+            background: var(--bg);
+        }
+        .page-2 .think-svg {
+            width: 56px;
+            height: 56px;
+            z-index: 2;
+            animation: thinkFloat 2.6s ease-in-out infinite;
+        }
+        @keyframes thinkFloat {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            30% {
+                transform: translateY(-14px) rotate(3deg);
+            }
+            60% {
+                transform: translateY(-6px) rotate(-2deg);
+            }
+        }
+        .page-2 .big-question {
+            font-size: clamp(24px, 6vw, 34px);
+            font-weight: 800;
+            text-align: center;
+            z-index: 2;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+        .page-2 .countdown-bar {
+            width: 170px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.07);
+            z-index: 2;
+            overflow: hidden;
+        }
+        .page-2 .countdown-bar .fill {
+            height: 100%;
+            background: var(--accent);
+            animation: countdownPulse 3s ease-in-out infinite;
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+        @keyframes countdownPulse {
+            0% {
+                width: 100%;
+                opacity: 1;
+            }
+            100% {
+                width: 2%;
+                opacity: 0.25;
+            }
+        }
+        .page-2 .small-note {
+            font-size: 11px;
+            color: var(--text-muted);
+            z-index: 2;
+            letter-spacing: 0.06em;
+        }
+
+        /* ============ 第3页 ============ */
+        .page-3 {
+            gap: 14px;
+            background: var(--bg);
+        }
+        .page-3 .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 15px 18px;
+            width: 100%;
+            max-width: 340px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .page-3 .stat-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.6s ease;
+        }
+        .page-3 .stat-card.visible::after {
+            width: 100%;
+        }
+        .page-3 .stat-card:active {
+            background: #1e1e24;
+            transform: translateX(5px);
+        }
+        .page-3 .stat-number {
+            font-size: 40px;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            min-width: 60px;
+            letter-spacing: -0.02em;
+        }
+        .page-3 .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ============ 第4页 ============ */
+        .page-4 {
+            gap: 20px;
+            background: var(--bg);
+        }
+        .page-4 .clipboard-svg {
+            width: 48px;
+            height: 48px;
+            z-index: 2;
+            animation: iconPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes iconPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.75;
+            }
+            50% {
+                transform: scale(1.14);
+                opacity: 1;
+            }
+        }
+        .page-4 .transition-text {
+            font-size: 19px;
+            font-weight: 600;
+            z-index: 2;
+            text-align: center;
+            letter-spacing: 0.02em;
+        }
+        .page-4 .arrow-down {
+            width: 30px;
+            height: 30px;
+            z-index: 2;
+            animation: arrowBounce 1.3s ease-in-out infinite;
+        }
+        @keyframes arrowBounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(15px);
+            }
+        }
+
+        /* ============ 第5页：问卷 ============ */
+        .page-5 {
+            background: var(--bg);
+        }
+        .page-5 .questionnaire-header {
+            text-align: left;
+            padding: 0 0 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--accent);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 10;
+            padding-top: 4px;
+        }
+        .page-5 .q-header-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .page-5 .q-header-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+        .page-5 .progress-mini {
+            text-align: right;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+        .page-5 .q-card {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0 12px;
+            margin-bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            transition: border-color 0.35s;
+        }
+        .page-5 .q-card.answered {
+            border-bottom-color: var(--accent);
+        }
+        .page-5 .q-number {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-right: 7px;
+            letter-spacing: 0.06em;
+        }
+        .page-5 .q-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+            display: inline;
+        }
+        .page-5 .q-type-tag {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-left: 4px;
+            font-weight: 400;
+            vertical-align: middle;
+        }
+        .page-5 .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 4px;
+        }
+        .page-5 .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0 8px 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            -webkit-tap-highlight-color: transparent;
+            border-left: 2px solid transparent;
+            margin-left: -10px;
+            position: relative;
+        }
+        .page-5 .option-item:active {
+            background: rgba(255, 255, 255, 0.025);
+        }
+        .page-5 .option-item.selected {
+            border-left: 2px solid var(--accent);
+            background: rgba(230, 57, 70, 0.05);
+            animation: selectPop 0.35s ease;
+        }
+        @keyframes selectPop {
+            0% {
+                background: rgba(230, 57, 70, 0.16);
+                transform: scale(1.025);
+            }
+            100% {
+                background: rgba(230, 57, 70, 0.05);
+                transform: scale(1);
+            }
+        }
+        .page-5 .option-radio,
+        .page-5 .option-checkbox {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            flex-shrink: 0;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .page-5 .option-radio {
+            border-radius: 50%;
+        }
+        .page-5 .option-checkbox {
+            border-radius: 0;
+        }
+        .page-5 .option-item.selected .option-radio {
+            border-color: var(--accent);
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .page-5 .option-item.selected .option-radio::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff;
+            animation: radioDot 0.3s ease forwards;
+        }
+        @keyframes radioDot {
+            to {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        .page-5 .option-item.selected .option-checkbox {
+            border-color: var(--accent);
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .page-5 .option-item.selected .option-checkbox::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 4px;
+            width: 4px;
+            height: 8px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(45deg) scale(0);
+            animation: checkMark 0.3s ease forwards;
+        }
+        @keyframes checkMark {
+            to {
+                transform: rotate(45deg) scale(1);
+            }
+        }
+        .page-5 .option-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+        .page-5 .option-item.selected .option-label {
+            color: #fff;
+        }
+        .page-5 .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 480px;
+            margin: 26px auto 40px;
+            padding: 14px;
+            border: 2px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-5 .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.55s, height 0.55s;
+        }
+        .page-5 .submit-btn:active::before {
+            width: 550px;
+            height: 550px;
+        }
+        .page-5 .submit-btn:active {
+            background: #b71c1c;
+            border-color: #b71c1c;
+            transform: scale(0.95);
+        }
+        .page-5 .submit-btn.disabled {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* ============ 第6页：结果卡 ============ */
+        .page-6 {
+            gap: 16px;
+            background: var(--bg);
+        }
+        .page-6 .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            z-index: 2;
+            transition: all 0.4s;
+        }
+        .page-6 .result-icon-wrap {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            animation: resultReveal 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes resultReveal {
+            0% {
+                transform: scale(0) rotate(-35deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.25) rotate(6deg);
+            }
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+        .page-6 .result-badge {
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--accent);
+            letter-spacing: -0.01em;
+            margin: 6px 0;
+            display: inline-block;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--accent);
+        }
+        .page-6 .result-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+        .page-6 .result-card:active {
+            transform: scale(0.96);
+            border-color: var(--accent);
+        }
+
+        /* ============ 第7页：防骗剧场 ============ */
+        .page-7 {
+            gap: 10px;
+            background: var(--bg);
+            padding: 18px 28px;
+            align-items: flex-start;
+        }
+        .page-7 .theater-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            width: 100%;
+        }
+        .page-7 .chat-bubble {
+            max-width: 80%;
+            padding: 10px 13px;
+            font-size: 12px;
+            line-height: 1.5;
+            position: relative;
+            margin-bottom: 5px;
+            opacity: 0;
+            transform: translateX(-24px);
+            transition: all 0.5s ease;
+        }
+        .page-7 .chat-bubble.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .page-7 .chat-bubble.left {
+            align-self: flex-start;
+            background: var(--surface);
+            border-left: 3px solid var(--accent);
+            color: #bbb;
+            border-radius: 0 5px 5px 0;
+        }
+        .page-7 .chat-bubble.right {
+            align-self: flex-end;
+            background: #1e1e24;
+            border-right: 3px solid #fff;
+            color: #ddd;
+            border-radius: 5px 0 0 5px;
+            text-align: right;
+            transform: translateX(24px);
+        }
+        .page-7 .chat-bubble.right.visible {
+            transform: translateX(0);
+        }
+        .page-7 .chat-bubble .speaker {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+            opacity: 0.5;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .page-7 .chat-bubble .speaker svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .page-7 .chat-bubble.right .speaker {
+            justify-content: flex-end;
+        }
+
+        /* ============ 第8页：能量卡 ============ */
+        .page-8 {
+            gap: 14px;
+            background: var(--bg);
+        }
+        .page-8 .energy-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px 16px;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            position: relative;
+            transition: all 0.35s;
+        }
+        .page-8 .energy-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 26px;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.5s ease;
+        }
+        .page-8 .energy-card.visible::before {
+            width: 55px;
+        }
+        .page-8 .energy-card:active {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .page-8 .energy-icon-wrap {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 6px;
+        }
+        .page-8 .energy-label {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin: 4px 0;
+        }
+        .page-8 .energy-tip {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ============ 第9页：金句墙 ============ */
+        .page-9 {
+            gap: 12px;
+            background: var(--bg);
+            justify-content: flex-start;
+            padding-top: 34px;
+        }
+        .page-9 .section-label {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+        .page-9 .quote-marquee {
+            width: 100%;
+            max-width: 360px;
+            overflow: hidden;
+            height: 220px;
+            position: relative;
+            border-left: 2px solid var(--accent);
+            padding-left: 14px;
+        }
+        .page-9 .quote-track {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: scrollQuotes 20s linear infinite;
+        }
+        @keyframes scrollQuotes {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+        .page-9 .quote-item {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-style: italic;
+            opacity: 0.65;
+            transition: opacity 0.3s;
+        }
+
+        /* ============ 第10页：致谢（粒子上升+SVG庆祝） ============ */
+        .page-10 {
+            background: var(--bg);
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-10 .confetti-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .page-10 .confetti-piece {
+            position: absolute;
+            bottom: -30px;
+            animation: confettiRise linear infinite;
+            opacity: 0;
+        }
+        @keyframes confettiRise {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0);
+                opacity: 0;
+            }
+            8% {
+                opacity: 0.9;
+            }
+            40% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(720deg) scale(1.4);
+                opacity: 0;
+            }
+        }
+        .page-10 .content-layer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .page-10 .celebrate-svg {
+            width: 64px;
+            height: 64px;
+            animation: celebPulse 2s ease-in-out infinite;
+        }
+        @keyframes celebPulse {
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.2) rotate(8deg);
+            }
+            50% {
+                transform: scale(1) rotate(0deg);
+            }
+            75% {
+                transform: scale(1.15) rotate(-5deg);
+            }
+        }
+        .page-10 .thanks-text {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+        .page-10 .thanks-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.7;
+        }
+        .page-10 .fake-share-btn {
+            padding: 11px 30px;
+            border: 2px solid #fff;
+            background: transparent;
+            color: #fff;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-10 .fake-share-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .page-10 .fake-share-btn:active::before {
+            width: 500px;
+            height: 500px;
+        }
+        .page-10 .fake-share-btn:active {
+            background: #fff;
+            color: #000;
+            transform: scale(0.93);
+        }
+        .page-10 .glow-ring-svg {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+            z-index: 1;
+            animation: ringSpin 10s linear infinite;
+            opacity: 0.25;
+        }
+        @keyframes ringSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #000;
+            color: #fff;
+            padding: 10px 22px;
+            font-size: 12px;
+            z-index: 200;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            letter-spacing: 0.05em;
+            border: 1px solid var(--border);
+            font-weight: 500;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (min-width: 768px) {
+            .page {
+                padding: 30px 44px;
+            }
+            .page-5 .q-card {
+                max-width: 560px;
+            }
+            .page-5 .submit-btn {
+                max-width: 560px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="page-indicator" id="pageIndicator">
+        <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="scroll-hint" id="scrollHint"><span></span><span></span></div>
+
+    <div class="app-container" id="appContainer">
+        <div class="pages-wrapper" id="pagesWrapper">
+
+            <!-- ===== 第1页：封面 Canvas动态背景 ===== -->
+            <section class="page page-1" data-index="0">
+                <canvas id="heroCanvas"></canvas>
+                <div class="accent-line-h top" id="lineTop"></div>
+                <div class="accent-line-h bottom" id="lineBottom"></div>
+                <div class="accent-line-v left" id="lineVLeft"></div>
+                <div class="accent-line-v right" id="lineVRight"></div>
+                <div class="content-layer">
+                    <h1 class="main-title anim-fade-up">暑假打工图鉴<span class="sub-en">SUMMER JOB DIARY</span></h1>
+                    <p class="subtitle anim-fade-up">郑州北大学城 · 特辑</p>
+                    <div class="tag-row anim-fade-up">
+                        <span class="tag highlight">暑期兼职</span>
+                        <span class="tag">认知调研</span>
+                        <span class="tag">大学生</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 第2页 ===== -->
+            <section class="page page-2" data-index="1">
+                <svg class="think-svg anim-fade-up" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="28" cy="28" r="24" stroke="white" stroke-width="2" fill="none" opacity="0.5"/>
+                    <circle cx="20" cy="24" r="3" fill="white" opacity="0.7"/>
+                    <circle cx="36" cy="24" r="3" fill="white" opacity="0.7"/>
+                    <path d="M18 38 Q28 48 38 38" stroke="white" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+                    <circle cx="44" cy="16" r="6" fill="var(--accent)" opacity="0.9"/>
+                    <text x="44" y="19" text-anchor="middle" fill="white" font-size="8" font-weight="700">?</text>
+                </svg>
+                <p class="big-question anim-fade-up">你的暑假余额<br>即将归零</p>
+                <div class="countdown-bar anim-fade-up"><div class="fill"></div></div>
+                <p class="small-note anim-fade-up">打工这件事，你想清楚了吗</p>
+            </section>
+
+            <!-- ===== 第3页 ===== -->
+            <section class="page page-3" data-index="2">
+                <div class="stat-card anim-stagger" id="statGroup">
+                    <div class="stat-number" data-target="87">0%</div>
+                    <div class="stat-label">的大学生表示：要不是没钱，谁想打工啊</div>
+                </div>
+                <div class="stat-card anim-stagger">
+                    <div class="stat-number" data-target="63">0%</div>
+                    <div class="stat-label">曾在兼职群里刷到过"高薪日结"的广告</div>
+                </div>
+                <div class="stat-card anim-stagger">
+                    <div class="stat-number" data-target="41">0%</div>
+                    <div class="stat-label">说不清自己签的是协议还是卖身契</div>
+                </div>
+            </section>
+
+            <!-- ===== 第4页 ===== -->
+            <section class="page page-4" data-index="3">
+                <svg class="clipboard-svg anim-fade-up" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="12" y="8" width="24" height="34" rx="3" stroke="white" stroke-width="2.5" fill="none"/>
+                    <rect x="16" y="4" width="16" height="10" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+                    <line x1="18" y1="20" x2="30" y2="20" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="18" y1="26" x2="30" y2="26" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="18" y1="32" x2="24" y2="32" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <p class="transition-text anim-fade-up">先完成这份问卷<br>看看你是哪种<strong style="color:#e63946;">打工人</strong></p>
+                <svg class="arrow-down anim-fade-up" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 6L15 24M15 24L8 17M15 24L22 17" stroke="#e63946" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </section>
+
+            <!-- ===== 第5页：问卷 ===== -->
+            <section class="page page-5" data-index="4" id="questionnairePage">
+                <div class="questionnaire-header">
+                    <div class="q-header-title">暑期兼职认知调查</div>
+                    <div class="q-header-sub">匿名填写 · 约1分钟 · 仅用于课程调研</div>
+                </div>
+                <div class="progress-mini" id="progressMini">已填 0 / 10 题</div>
+                <div class="q-card" data-q="1" data-type="single"><span class="q-number">01</span><span class="q-title">你的年级<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">大一</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">大二</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">大三</span></div><div class="option-item" data-value="D"><div class="option-radio"></div><span class="option-label">大四</span></div></div></div>
+                <div class="q-card" data-q="2" data-type="single"><span class="q-number">02</span><span class="q-title">你是否有暑期兼职经历？明年暑假是否计划做兼职？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">有经历，明年打算继续做</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">有经历，明年不打算做</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">无经历，明年打算尝试</span></div><div class="option-item" data-value="D"><div class="option-radio"></div><span class="option-label">无经历，暂时没有计划</span></div></div></div>
+                <div class="q-card" data-q="3" data-type="multi"><span class="q-number">03</span><span class="q-title">你选择暑期兼职的核心目的是？<span class="q-type-tag">多选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-checkbox"></div><span class="option-label">赚取零花钱，减轻家庭经济压力</span></div><div class="option-item" data-value="B"><div class="option-checkbox"></div><span class="option-label">积累社会经验、锻炼沟通能力</span></div><div class="option-item" data-value="C"><div class="option-checkbox"></div><span class="option-label">打发假期时间，充实暑假生活</span></div><div class="option-item" data-value="D"><div class="option-checkbox"></div><span class="option-label">跟随同学结伴兼职，丰富社交</span></div><div class="option-item" data-value="E"><div class="option-checkbox"></div><span class="option-label">尝试专业相关工作，为就业铺垫</span></div><div class="option-item" data-value="F"><div class="option-checkbox"></div><span class="option-label">其他</span></div></div></div>
+                <div class="q-card" data-q="4" data-type="multi"><span class="q-number">04</span><span class="q-title">你主要通过哪些渠道获取兼职信息？<span class="q-type-tag">多选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-checkbox"></div><span class="option-label">亲友、学长学姐介绍</span></div><div class="option-item" data-value="B"><div class="option-checkbox"></div><span class="option-label">兼职微信群、校园社群</span></div><div class="option-item" data-value="C"><div class="option-checkbox"></div><span class="option-label">抖音、快手等短视频平台</span></div><div class="option-item" data-value="D"><div class="option-checkbox"></div><span class="option-label">正规招聘APP（BOSS直聘等）</span></div><div class="option-item" data-value="E"><div class="option-checkbox"></div><span class="option-label">校园周边线下中介</span></div><div class="option-item" data-value="F"><div class="option-checkbox"></div><span class="option-label">学校官方就业平台</span></div></div></div>
+                <div class="q-card" data-q="5" data-type="multi"><span class="q-number">05</span><span class="q-title">你更偏好哪种类型的暑期兼职？<span class="q-type-tag">多选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-checkbox"></div><span class="option-label">餐饮、商超、奶茶店等服务类</span></div><div class="option-item" data-value="B"><div class="option-checkbox"></div><span class="option-label">家教、教辅辅导类</span></div><div class="option-item" data-value="C"><div class="option-checkbox"></div><span class="option-label">专业相关实习/助理类</span></div><div class="option-item" data-value="D"><div class="option-checkbox"></div><span class="option-label">线上居家兼职（剪辑、文案等）</span></div><div class="option-item" data-value="E"><div class="option-checkbox"></div><span class="option-label">展会、临促、地推等短期日结</span></div><div class="option-item" data-value="F"><div class="option-checkbox"></div><span class="option-label">其他</span></div></div></div>
+                <div class="q-card" data-q="6" data-type="single"><span class="q-number">06</span><span class="q-title">你能接受的每日兼职工作时长？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">4小时及以内</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">5–8小时（正常工时）</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">9–10小时</span></div><div class="option-item" data-value="D"><div class="option-radio"></div><span class="option-label">10小时以上</span></div></div></div>
+                <div class="q-card" data-q="7" data-type="single"><span class="q-number">07</span><span class="q-title">面对兼职岗位，你最优先考虑的因素是？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">薪资高低、结算方式</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">工作是否轻松、强度大小</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">是否能学到东西、提升自我</span></div><div class="option-item" data-value="D"><div class="option-radio"></div><span class="option-label">工作距离、通勤便利度</span></div><div class="option-item" data-value="E"><div class="option-radio"></div><span class="option-label">是否和自身专业相关</span></div></div></div>
+                <div class="q-card" data-q="8" data-type="single"><span class="q-number">08</span><span class="q-title">你对暑期兼职常见骗局的了解程度？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">非常了解，能精准规避所有陷阱</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">一般了解，知晓大部分常见骗局</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">不太了解，仅听过相关案例</span></div><div class="option-item" data-value="D"><div class="option-radio"></div><span class="option-label">完全不了解，缺乏防骗知识</span></div></div></div>
+                <div class="q-card" data-q="9" data-type="single"><span class="q-number">09</span><span class="q-title">做短期兼职时，是否会主动确认用工协议、薪资结算规则？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">每次都会确认，注重自身权益</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">偶尔会问，不太重视书面协议</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">基本不会，默认不会出现问题</span></div></div></div>
+                <div class="q-card" data-q="10" data-type="single"><span class="q-number">10</span><span class="q-title">你是否希望学校开展兼职防骗、劳动维权、就业实践指导相关科普活动？<span class="q-type-tag">单选</span></span><div class="option-list"><div class="option-item" data-value="A"><div class="option-radio"></div><span class="option-label">非常希望，急需相关知识</span></div><div class="option-item" data-value="B"><div class="option-radio"></div><span class="option-label">无所谓，可有可无</span></div><div class="option-item" data-value="C"><div class="option-radio"></div><span class="option-label">不需要，自己可以应对</span></div></div></div>
+                <button class="submit-btn disabled" id="submitBtn" onclick="submitQuestionnaire()">提交问卷</button>
+            </section>
+
+            <!-- ===== 第6页：结果卡 ===== -->
+            <section class="page page-6" data-index="5">
+                <div class="result-card anim-fade-up" id="resultCard">
+                    <div class="result-icon-wrap" id="resultIconWrap">
+                        <svg id="resultSvg" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="8" width="44" height="44" rx="6" stroke="white" stroke-width="2.5" fill="none" opacity="0.6"/>
+                            <circle cx="30" cy="30" r="12" stroke="var(--accent)" stroke-width="3" fill="none"/>
+                            <text x="30" y="34" text-anchor="middle" fill="white" font-size="14" font-weight="800">?</text>
+                        </svg>
+                    </div>
+                    <div class="result-badge" id="resultBadge">--</div>
+                    <p class="result-desc" id="resultDesc">正在根据你的回答生成人格鉴定...</p>
+                </div>
+            </section>
+
+            <!-- ===== 第7页：防骗剧场 ===== -->
+            <section class="page page-7" data-index="6" id="theaterPage">
+                <p class="theater-title">防骗小剧场</p>
+                <div class="chat-bubble left" data-delay="0">
+                    <div class="speaker">
+                        <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="4" stroke="white" stroke-width="1.5" fill="none"/><ellipse cx="9" cy="14" rx="6" ry="3" stroke="white" stroke-width="1.5" fill="none"/></svg>
+                        萌新大学生
+                    </div>
+                    这个兼职日结500，只要交200押金就行，靠谱吗？
+                </div>
+                <div class="chat-bubble right" data-delay="400">
+                    <div class="speaker">
+                        <svg viewBox="0 0 18 18" fill="none"><polygon points="9,2 17,8 15,16 3,16 1,8" stroke="white" stroke-width="1.5" fill="none"/><circle cx="7" cy="10" r="1.5" fill="white"/><circle cx="11" cy="10" r="1.5" fill="white"/></svg>
+                        老油条学长
+                    </div>
+                    快跑！凡是先交钱的，99%都是坑！押金、培训费、证件扣押——全是经典套路！
+                </div>
+                <div class="chat-bubble left" data-delay="800">
+                    <div class="speaker">
+                        <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="4" stroke="white" stroke-width="1.5" fill="none"/><ellipse cx="9" cy="14" rx="6" ry="3" stroke="white" stroke-width="1.5" fill="none"/></svg>
+                        萌新大学生
+                    </div>
+                    啊？！那我差点就转账了...谢谢你！
+                </div>
+                <div class="chat-bubble right" data-delay="1200">
+                    <div class="speaker">
+                        <svg viewBox="0 0 18 18" fill="none"><polygon points="9,2 17,8 15,16 3,16 1,8" stroke="white" stroke-width="1.5" fill="none"/><circle cx="7" cy="10" r="1.5" fill="white"/><circle cx="11" cy="10" r="1.5" fill="white"/></svg>
+                        老油条学长
+                    </div>
+                    记住：不签协议不上岗，不明确薪资不开工。保护好自己！
+                </div>
+            </section>
+
+            <!-- ===== 第8页：能量卡 ===== -->
+            <section class="page page-8" data-index="7">
+                <div class="energy-card anim-fade-up">
+                    <div class="energy-icon-wrap">
+                        <svg viewBox="0 0 40 40" fill="none"><polygon points="20,4 35,14 28,36 12,36 5,14" stroke="white" stroke-width="2.5" fill="none" stroke-linejoin="round"/><line x1="12" y1="18" x2="28" y2="18" stroke="var(--accent)" stroke-width="2"/><line x1="16" y1="24" x2="24" y2="24" stroke="var(--accent)" stroke-width="2"/></svg>
+                    </div>
+                    <div class="energy-label">社会经验 +1</div>
+                    <p class="energy-tip">每一次打工都是一次小冒险<br>你在用脚步丈量世界</p>
+                </div>
+                <div class="energy-card anim-fade-up">
+                    <div class="energy-icon-wrap">
+                        <svg viewBox="0 0 40 40" fill="none"><path d="M20 4L36 12L20 20L4 12Z" stroke="white" stroke-width="2.5" fill="none" stroke-linejoin="round"/><rect x="8" y="16" width="24" height="18" rx="2" stroke="white" stroke-width="2.5" fill="none"/><line x1="16" y1="22" x2="24" y2="22" stroke="var(--accent)" stroke-width="2.5"/></svg>
+                    </div>
+                    <div class="energy-label">防骗意识 +1</div>
+                    <p class="energy-tip">知道了坑在哪里<br>才能更好地绕过去</p>
+                </div>
+            </section>
+
+            <!-- ===== 第9页：金句墙 ===== -->
+            <section class="page page-9" data-index="8">
+                <p class="section-label">打工金句</p>
+                <div class="quote-marquee">
+                    <div class="quote-track" id="quoteTrack">
+                        <div class="quote-item">"暑假工的尽头不是致富，是知道钱有多难挣。"</div>
+                        <div class="quote-item">"在奶茶店站了8小时后，我决定好好学习。"</div>
+                        <div class="quote-item">"第一次被拖欠工资时，我学会了什么叫'社会'。"</div>
+                        <div class="quote-item">"兼职的意义不在于赚了多少，而在于你知道了自己值多少。"</div>
+                        <div class="quote-item">"那些说'读书无用'的人，大概率没在流水线干过。"</div>
+                        <div class="quote-item">"暑假工的尽头不是致富，是知道钱有多难挣。"</div>
+                        <div class="quote-item">"在奶茶店站了8小时后，我决定好好学习。"</div>
+                        <div class="quote-item">"第一次被拖欠工资时，我学会了什么叫'社会'。"</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 第10页：致谢（粒子+SVG庆祝） ===== -->
+            <section class="page page-10" data-index="9" id="thanksPage">
+                <div class="confetti-container" id="confettiContainer"></div>
+                <svg class="glow-ring-svg" viewBox="0 0 200 200" fill="none">
+                    <circle cx="100" cy="100" r="80" stroke="var(--accent)" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="8 12"/>
+                    <circle cx="100" cy="100" r="60" stroke="white" stroke-width="1" fill="none" opacity="0.3" stroke-dasharray="4 16"/>
+                </svg>
+                <div class="content-layer">
+                    <svg class="celebrate-svg anim-fade-up" viewBox="0 0 64 64" fill="none">
+                        <polygon points="32,4 39,22 58,22 43,34 48,52 32,42 16,52 21,34 6,22 25,22" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+                        <circle cx="32" cy="28" r="8" stroke="white" stroke-width="2" fill="none" opacity="0.7"/>
+                        <line x1="22" y1="18" x2="42" y2="38" stroke="white" stroke-width="1.5" opacity="0.5"/>
+                        <line x1="42" y1="18" x2="22" y2="38" stroke="white" stroke-width="1.5" opacity="0.5"/>
+                    </svg>
+                    <p class="thanks-text anim-fade-up">感谢你的认真填写</p>
+                    <p class="thanks-sub anim-fade-up">祝你学业顺利，假期愉快<br>打工不踩坑，搞钱不迷路</p>
+                    <button class="fake-share-btn anim-fade-up" onclick="showToast('感谢参与！此H5为调研演示~')">分享给同学</button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== Canvas 第一页动态几何背景 ==========
+            const heroCanvas = document.getElementById('heroCanvas');
+            const ctx = heroCanvas.getContext('2d');
+            let canvasW, canvasH;
+            let particles = [];
+            let lines = [];
+            const maxParticles = 35;
+            const maxLines = 6;
+            let animFrame;
+
+            function resizeCanvas() {
+                const rect = heroCanvas.parentElement.getBoundingClientRect();
+                canvasW = rect.width;
+                canvasH = rect.height;
+                heroCanvas.width = canvasW * (window.devicePixelRatio || 1);
+                heroCanvas.height = canvasH * (window.devicePixelRatio || 1);
+                heroCanvas.style.width = canvasW + 'px';
+                heroCanvas.style.height = canvasH + 'px';
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+            }
+
+            function initCanvasScene() {
+                resizeCanvas();
+                particles = [];
+                lines = [];
+                for (let i = 0; i < maxParticles; i++) {
+                    particles.push({
+                        x: Math.random() * canvasW,
+                        y: Math.random() * canvasH,
+                        vx: (Math.random() - 0.5) * 0.4,
+                        vy: (Math.random() - 0.5) * 0.4,
+                        r: 1 + Math.random() * 2.5,
+                        alpha: 0.2 + Math.random() * 0.5,
+                        pulse: Math.random() * Math.PI * 2
+                    });
+                }
+                for (let i = 0; i < maxLines; i++) {
+                    lines.push({
+                        angle: Math.random() * Math.PI * 2,
+                        speed: 0.0003 + Math.random() * 0.001,
+                        length: canvasW * (0.3 + Math.random() * 0.5),
+                        cx: canvasW * (0.2 + Math.random() * 0.6),
+                        cy: canvasH * (0.2 + Math.random() * 0.6),
+                        alpha: 0.08 + Math.random() * 0.18,
+                        spin: (Math.random() - 0.5) * 0.0008
+                    });
+                }
+            }
+
+            function drawCanvasScene() {
+                ctx.clearRect(0, 0, canvasW, canvasH);
+                // 动态旋转线条
+                lines.forEach(l => {
+                    l.angle += l.speed;
+                    l.cx += (Math.sin(l.angle * 3) * 0.3);
+                    l.cy += (Math.cos(l.angle * 2.5) * 0.3);
+                    const x1 = l.cx - Math.cos(l.angle) * l.length * 0.5;
+                    const y1 = l.cy - Math.sin(l.angle) * l.length * 0.5;
+                    const x2 = l.cx + Math.cos(l.angle) * l.length * 0.5;
+                    const y2 = l.cy + Math.sin(l.angle) * l.length * 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.strokeStyle = `rgba(230,57,70,${l.alpha})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.stroke();
+                    // 微弱发光
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.strokeStyle = `rgba(255,255,255,${l.alpha * 0.3})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+                // 粒子
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.pulse += 0.02;
+                    if (p.x < -10) p.x = canvasW + 10;
+                    if (p.x > canvasW + 10) p.x = -10;
+                    if (p.y < -10) p.y = canvasH + 10;
+                    if (p.y > canvasH + 10) p.y = -10;
+                    const alphaMod = 0.5 + 0.5 * Math.sin(p.pulse);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(230,57,70,${p.alpha * alphaMod})`;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r + 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${p.alpha * alphaMod * 0.3})`;
+                    ctx.fill();
+                });
+                animFrame = requestAnimationFrame(drawCanvasScene);
+            }
+
+            function startCanvas() {
+                if (animFrame) cancelAnimationFrame(animFrame);
+                resizeCanvas();
+                initCanvasScene();
+                drawCanvasScene();
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initCanvasScene();
+            });
+
+            // ========== 第10页彩带粒子 ==========
+            const confettiContainer = document.getElementById('confettiContainer');
+            let confettiPieces = [];
+            const confettiColors = ['#e63946', '#ffffff', '#ff6b6b', '#ffb3b3', '#c1121f', '#fdf0f0'];
+
+            function spawnConfetti() {
+                const piece = document.createElement('div');
+                piece.classList.add('confetti-piece');
+                const size = 4 + Math.random() * 10;
+                piece.style.width = size + 'px';
+                piece.style.height = size * (0.5 + Math.random()) + 'px';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.bottom = -(10 + Math.random() * 40) + 'px';
+                piece.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                piece.style.animationDuration = (3 + Math.random() * 6) + 's';
+                piece.style.animationDelay = Math.random() * 2 + 's';
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confettiContainer.appendChild(piece);
+                confettiPieces.push(piece);
+                // 自动清理
+                const totalDuration = parseFloat(piece.style.animationDuration) + parseFloat(piece.style.animationDelay);
+                setTimeout(() => {
+                    if (piece.parentNode) piece.parentNode.removeChild(piece);
+                    confettiPieces = confettiPieces.filter(p => p !== piece);
+                }, totalDuration * 1000 + 500);
+            }
+
+            function startConfetti() {
+                // 清除旧的
+                confettiPieces.forEach(p => { if (p.parentNode) p.parentNode.removeChild(p); });
+                confettiPieces = [];
+                // 生成大量彩带
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => spawnConfetti(), i * 40);
+                }
+                // 持续生成
+                const interval = setInterval(() => {
+                    if (currentPage === 9) {
+                        for (let i = 0; i < 5; i++) spawnConfetti();
+                    } else {
+                        clearInterval(interval);
+                    }
+                }, 800);
+            }
+
+            // ========== 全局状态 ==========
+            let currentPage = 0;
+            const totalPages = 10;
+            const pagesWrapper = document.getElementById('pagesWrapper');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const scrollHint = document.getElementById('scrollHint');
+            const dots = pageIndicator.querySelectorAll('.dot');
+            const questionnairePage = document.getElementById('questionnairePage');
+            const submitBtn = document.getElementById('submitBtn');
+            const progressMini = document.getElementById('progressMini');
+            let questionnaireData = {};
+            let answeredCount = 0;
+            let isAnimating = false;
+            let statsAnimated = false;
+            let theaterAnimated = false;
+            let confettiStarted = false;
+
+            function goToPage(index) {
+                if (isAnimating || index < 0 || index >= totalPages) return;
+                isAnimating = true;
+                currentPage = index;
+                pagesWrapper.style.transform = `translateY(-${currentPage * 100}vh)`;
+                updateIndicators();
+                if (currentPage === 4 && questionnairePage) questionnairePage.scrollTop = 0;
+                scrollHint.style.opacity = currentPage >= 8 ? '0' : '0.45';
+
+                setTimeout(() => {
+                    animatePageContent(currentPage);
+                }, 280);
+
+                if (currentPage === 5) updateResultCard();
+                if (currentPage === 9 && !confettiStarted) {
+                    confettiStarted = true;
+                    startConfetti();
+                }
+                setTimeout(() => { isAnimating = false; }, 650);
+            }
+
+            function nextPage() { goToPage(currentPage + 1); }
+
+            function prevPage() { goToPage(currentPage - 1); }
+
+            function updateIndicators() {
+                dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
+            }
+
+            function animatePageContent(pageIndex) {
+                const pages = document.querySelectorAll('.page');
+                const page = pages[pageIndex];
+                if (!page) return;
+                const fadeUps = page.querySelectorAll('.anim-fade-up');
+                fadeUps.forEach(el => el.classList.add('visible'));
+                const staggers = page.querySelectorAll('.anim-stagger');
+                staggers.forEach(el => el.classList.add('visible'));
+
+                if (pageIndex === 0) {
+                    document.getElementById('lineTop')?.classList.add('visible');
+                    document.getElementById('lineBottom')?.classList.add('visible');
+                    document.getElementById('lineVLeft')?.classList.add('visible');
+                    document.getElementById('lineVRight')?.classList.add('visible');
+                }
+                if (pageIndex === 2 && !statsAnimated) { statsAnimated = true;
+                    animateStats(); }
+                if (pageIndex === 6 && !theaterAnimated) { theaterAnimated = true;
+                    animateChatBubbles(); }
+                if (pageIndex === 7) {
+                    const energyCards = page.querySelectorAll('.energy-card');
+                    energyCards.forEach(c => c.classList.add('visible'));
+                }
+            }
+
+            function animateStats() {
+                const statCards = document.querySelectorAll('.page-3 .stat-number');
+                statCards.forEach(card => {
+                    const target = parseInt(card.getAttribute('data-target'));
+                    if (!target) return;
+                    const duration = 1300;
+                    const startTime = performance.now();
+
+                    function update(now) {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = Math.round(target * eased);
+                        card.textContent = current + '%';
+                        if (progress < 1) requestAnimationFrame(update);
+                        else card.textContent = target + '%';
+                    }
+                    requestAnimationFrame(update);
+                });
+            }
+
+            function animateChatBubbles() {
+                const bubbles = document.querySelectorAll('.page-7 .chat-bubble');
+                bubbles.forEach(bubble => {
+                    const delay = parseInt(bubble.getAttribute('data-delay')) || 0;
+                    setTimeout(() => bubble.classList.add('visible'), delay);
+                });
+            }
+
+            // 触摸滑动
+            let touchStartY = 0,
+                touchStartX = 0,
+                touchInQ = false;
+            document.addEventListener('touchstart', function(e) {
+                touchStartY = e.touches[0].clientY;
+                touchStartX = e.touches[0].clientX;
+                if (currentPage === 4) {
+                    const r = questionnairePage.getBoundingClientRect();
+                    touchInQ = (e.touches[0].clientY >= r.top && e.touches[0].clientY <= r.bottom);
+                } else touchInQ = false;
+            }, { passive: true });
+            document.addEventListener('touchend', function(e) {
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > Math.abs(dy) * 1.5 || Math.abs(dy) < 32) return;
+                if (currentPage === 4 && touchInQ) {
+                    const st = questionnairePage.scrollTop;
+                    const sh = questionnairePage.scrollHeight;
+                    const ch = questionnairePage.clientHeight;
+                    if (dy < -28 && st + ch >= sh - 6) { e.preventDefault();
+                        nextPage(); } else if (dy > 28 && st <= 2) { e.preventDefault();
+                        prevPage(); }
+                    return;
+                }
+                if (dy < -32) { e.preventDefault();
+                    nextPage(); } else if (dy > 32) { e.preventDefault();
+                    prevPage(); }
+            }, { passive: false });
+
+            let wheelTimer;
+            document.addEventListener('wheel', function(e) {
+                if (currentPage === 4) {
+                    const st = questionnairePage.scrollTop;
+                    const sh = questionnairePage.scrollHeight;
+                    const ch = questionnairePage.clientHeight;
+                    if (e.deltaY > 0 && st + ch < sh - 4) return;
+                    if (e.deltaY < 0 && st > 4) return;
+                }
+                if (wheelTimer) return;
+                wheelTimer = setTimeout(() => { wheelTimer = null; }, 650);
+                if (e.deltaY > 22) { e.preventDefault();
+                    nextPage(); } else if (e.deltaY < -22) { e.preventDefault();
+                    prevPage(); }
+            }, { passive: false });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault();
+                    nextPage(); } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault();
+                    prevPage(); }
+            });
+
+            // 问卷
+            function getQType(c) { return c.getAttribute('data-type'); }
+
+            function getQNum(c) { return c.getAttribute('data-q'); }
+
+            function updateAnsweredCount() {
+                const cards = questionnairePage.querySelectorAll('.q-card');
+                let count = 0;
+                cards.forEach(c => {
+                    const qn = getQNum(c);
+                    const qt = getQType(c);
+                    if (qt === 'single' && questionnaireData[qn]) count++;
+                    if (qt === 'multi' && questionnaireData[qn] && questionnaireData[qn].length > 0) count++;
+                });
+                answeredCount = count;
+                progressMini.textContent = '已填 ' + answeredCount + ' / 10 题';
+                if (answeredCount >= 10) { submitBtn.classList.remove('disabled');
+                    submitBtn.textContent = '提交问卷'; } else { submitBtn.classList.add('disabled');
+                    submitBtn.textContent = '提交问卷'; }
+            }
+            questionnairePage.addEventListener('click', function(e) {
+                const opt = e.target.closest('.option-item');
+                if (!opt) return;
+                const card = opt.closest('.q-card');
+                if (!card) return;
+                const qt = getQType(card);
+                const qn = getQNum(card);
+                const val = opt.getAttribute('data-value');
+                if (qt === 'single') {
+                    card.querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    questionnaireData[qn] = val;
+                } else if (qt === 'multi') {
+                    opt.classList.toggle('selected');
+                    const sel = Array.from(card.querySelectorAll('.option-item.selected')).map(o => o.getAttribute(
+                        'data-value'));
+                    questionnaireData[qn] = sel;
+                }
+                const has = (qt === 'single' && questionnaireData[qn]) || (qt === 'multi' && questionnaireData[qn] &&
+                    questionnaireData[qn].length > 0);
+                card.classList.toggle('answered', has);
+                updateAnsweredCount();
+            });
+            window.submitQuestionnaire = function() {
+                if (answeredCount < 10) { showToast('请先完成全部10道题哦~'); return; }
+                goToPage(5);
+                showToast('已提交，正在生成你的打工人格...');
+            };
+
+            function updateResultCard() {
+                const svgEl = document.getElementById('resultSvg');
+                const badgeEl = document.getElementById('resultBadge');
+                const descEl = document.getElementById('resultDesc');
+                const q2 = questionnaireData['2'];
+                const q3 = questionnaireData['3'] || [];
+                const q7 = questionnaireData['7'];
+                const q8 = questionnaireData['8'];
+                let badge = '打工人格';
+                let svgContent = '';
+                let desc = '';
+                // SVG图标映射
+                const svgMap = {
+                    '资深打工人': '<circle cx="30" cy="30" r="14" stroke="var(--accent)" stroke-width="3" fill="none"/><rect x="20" y="18" width="20" height="24" rx="3" stroke="white" stroke-width="2.5" fill="none"/><line x1="24" y1="30" x2="36" y2="30" stroke="white" stroke-width="2"/><circle cx="30" cy="22" r="3" fill="white"/>',
+                    '退役打工人': '<circle cx="30" cy="30" r="16" stroke="white" stroke-width="2" fill="none" opacity="0.5"/><ellipse cx="30" cy="28" rx="12" ry="14" stroke="var(--accent)" stroke-width="2.5" fill="none"/><line x1="20" y1="18" x2="18" y2="14" stroke="white" stroke-width="2"/><line x1="40" y1="18" x2="42" y2="14" stroke="white" stroke-width="2"/>',
+                    '萌新预备役': '<circle cx="30" cy="30" r="14" stroke="var(--accent)" stroke-width="2.5" fill="none"/><path d="M22 34 Q30 24 38 34" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="2.5" fill="white"/><circle cx="36" cy="24" r="2.5" fill="white"/>',
+                    '佛系观望者': '<circle cx="30" cy="30" r="15" stroke="white" stroke-width="2" fill="none" opacity="0.4"/><path d="M22 38 Q30 28 38 38" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/><line x1="20" y1="20" x2="22" y2="24" stroke="white" stroke-width="2"/><line x1="40" y1="20" x2="38" y2="24" stroke="white" stroke-width="2"/>',
+                };
+                if (q2 === 'A') { badge = '资深打工人'; } else if (q2 === 'B') { badge = '退役打工人'; } else if (q2 ===
+                    'C') { badge = '萌新预备役'; } else { badge = '佛系观望者'; }
+                if (q3.includes('A')) badge += ' · 搞钱';
+                if (q3.includes('B')) badge += ' · 社会';
+                if (q7 === 'A') desc = '薪资是你最看重的，务实派。';
+                else if (q7 === 'B') desc = '轻松工作是你的追求，拒绝内卷。';
+                else if (q7 === 'C') desc = '成长价值优先，打工也是学习。';
+                else if (q7 === 'D') desc = '通勤距离是底线。';
+                else if (q7 === 'E') desc = '专业相关最重要。';
+                if (q8 === 'A') desc += ' 防骗意识满级。';
+                else if (q8 === 'B') desc += ' 防骗知识够用。';
+                else if (q8 === 'C' || q8 === 'D') desc += ' 建议加强防骗知识。';
+                const baseBadge = badge.split(' · ')[0];
+                svgContent = svgMap[baseBadge] ||
+                    '<rect x="8" y="8" width="44" height="44" rx="6" stroke="white" stroke-width="2.5" fill="none" opacity="0.6"/><circle cx="30" cy="30" r="12" stroke="var(--accent)" stroke-width="3" fill="none"/><text x="30" y="34" text-anchor="middle" fill="white" font-size="14" font-weight="800">?</text>';
+                svgEl.innerHTML = svgContent;
+                badgeEl.textContent = badge;
+                descEl.textContent = desc || '你是一个独特的打工人。';
+                const wrap = document.getElementById('resultIconWrap');
+                wrap.style.animation = 'none';
+                wrap.offsetHeight;
+                wrap.style.animation = 'resultReveal 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            }
+
+            const toastEl = document.getElementById('toast');
+            let toastTimer;
+
+            function showToast(msg) {
+                clearTimeout(toastTimer);
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+            }
+            window.showToast = showToast;
+
+            // 初始化
+            updateIndicators();
+            updateAnsweredCount();
+            submitBtn.classList.add('disabled');
+            submitBtn.textContent = '提交问卷';
+            startCanvas();
+            setTimeout(() => animatePageContent(0), 150);
+            console.log('深色Swiss · 动态增强版 H5 已就绪');
+            console.log('  ✦ 第一页Canvas动态几何线条网络');
+            console.log('  ✦ 最后一页彩带粒子上升动画');
+            console.log('  ✦ 全站SVG图标替代emoji');
+            console.log('  ✦ 数据数字跳动 + 对话逐条出现');
+        })();
+    </script>
+</body>
+</html>
